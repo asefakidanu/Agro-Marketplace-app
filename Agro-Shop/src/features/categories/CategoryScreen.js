@@ -8,28 +8,54 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import {
+  useFocusEffect,
+  useLocalSearchParams,
+} from "expo-router";
 
 import { getCategories } from "./categoryService";
 import { getProducts } from "../products/productService";
 import ProductCard from "../products/ProductCard";
 
+const mainCategoryNames = [
+  "Vegetables",
+  "Grains",
+  "Fruits",
+  "Dairy",
+];
+
+const categoryEmojis = {
+  Vegetables: "🥦",
+  Grains: "🌾",
+  Fruits: "🍎",
+  Dairy: "🥛",
+  Other: "📦",
+};
+
 export default function CategoryScreen() {
-  const { categoryId } = useLocalSearchParams();
+  const { categoryId, categoryName } = useLocalSearchParams();
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(
-    categoryId ? String(categoryId) : null
+    categoryName === "Other"
+      ? "Other"
+      : categoryId
+        ? String(categoryId)
+        : null
   );
   const [loading, setLoading] = useState(true);
 
-  // Update selected category when navigation parameters change
   useEffect(() => {
-    setSelectedCategory(categoryId ? String(categoryId) : null);
-  }, [categoryId]);
+    setSelectedCategory(
+      categoryName === "Other"
+        ? "Other"
+        : categoryId
+          ? String(categoryId)
+          : null
+    );
+  }, [categoryId, categoryName]);
 
-  // Load categories and products
   const loadData = useCallback(async () => {
     try {
       const [categoryData, productData] = await Promise.all([
@@ -52,13 +78,60 @@ export default function CategoryScreen() {
     }, [loadData])
   );
 
-  // Filter products by selected category
-  const filteredProducts = selectedCategory
-    ? products.filter(
-        (product) =>
-          String(product.category_id) === String(selectedCategory)
-      )
-    : products;
+  // Get a category and all its child categories
+  const getCategoryIds = (parentId) => {
+    const childCategories = categories.filter(
+      (category) => String(category.parent_id) === String(parentId)
+    );
+
+    let ids = [String(parentId)];
+
+    childCategories.forEach((child) => {
+      ids = [...ids, ...getCategoryIds(child.id)];
+    });
+
+    return ids;
+  };
+
+  // Find categories that belong under Other
+  const getOtherCategoryIds = () => {
+    const otherCategories = categories.filter(
+      (category) =>
+        category.parent_id === null &&
+        !mainCategoryNames.includes(category.name)
+    );
+
+    let ids = [];
+
+    otherCategories.forEach((category) => {
+      ids = [...ids, ...getCategoryIds(category.id)];
+    });
+
+    return ids;
+  };
+
+  const filteredProducts = !selectedCategory
+    ? products
+    : selectedCategory === "Other"
+      ? products.filter((product) =>
+          getOtherCategoryIds().includes(String(product.category_id))
+        )
+      : products.filter((product) =>
+          getCategoryIds(selectedCategory).includes(
+            String(product.category_id)
+          )
+        );
+
+  const mainCategories = categories.filter(
+    (category) =>
+      category.parent_id === null &&
+      mainCategoryNames.includes(category.name)
+  );
+
+  const displayedCategories = [
+    ...mainCategories,
+    { id: "other", name: "Other" },
+  ];
 
   if (loading) {
     return (
@@ -90,31 +163,38 @@ export default function CategoryScreen() {
           </Text>
         </Pressable>
 
-        {categories.map((category) => (
-          <Pressable
-            key={category.id}
-            style={[
-              styles.category,
-              String(selectedCategory) === String(category.id) &&
-                styles.selectedCategory,
-            ]}
-            onPress={() => setSelectedCategory(String(category.id))}
-          >
-            <Text style={styles.categoryIcon}>
-              {category.icon || "🌱"}
-            </Text>
+        {displayedCategories.map((category) => {
+          const value =
+            category.name === "Other"
+              ? "Other"
+              : String(category.id);
 
-            <Text
+          const selected = selectedCategory === value;
+
+          return (
+            <Pressable
+              key={category.id}
               style={[
-                styles.categoryText,
-                String(selectedCategory) === String(category.id) &&
-                  styles.selectedText,
+                styles.category,
+                selected && styles.selectedCategory,
               ]}
+              onPress={() => setSelectedCategory(value)}
             >
-              {category.name}
-            </Text>
-          </Pressable>
-        ))}
+              <Text style={styles.categoryIcon}>
+                {categoryEmojis[category.name] || "🌱"}
+              </Text>
+
+              <Text
+                style={[
+                  styles.categoryText,
+                  selected && styles.selectedText,
+                ]}
+              >
+                {category.name}
+              </Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
 
       <Text style={styles.productHeading}>Products</Text>

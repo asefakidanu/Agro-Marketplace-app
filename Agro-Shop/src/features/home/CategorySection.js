@@ -9,25 +9,43 @@ import {
 
 import { router } from "expo-router";
 
+const mainCategoryNames = [
+  "Vegetables",
+  "Grains",
+  "Fruits",
+  "Dairy",
+];
+
 const categoryEmojis = {
   Vegetables: "🥦",
-  Fruits: "🍎",
   Grains: "🌾",
-  Livestock: "🐄",
-  "Root Crops": "🥔",
-  Tomatoes: "🌱",
+  Fruits: "🍎",
   Dairy: "🥛",
+  Other: "📦",
 };
 
 export default function CategorySection({ categories = [] }) {
-  const openCategory = (categoryId) => {
-    router.push({
-      pathname: "/(tabs)/category",
-      params: {
-        categoryId: String(categoryId),
-      },
-    });
+  // Display only main categories
+  const mainCategories = categories.filter(
+    (category) =>
+      category.parent_id === null &&
+      mainCategoryNames.includes(category.name)
+  );
+
+  const openCategory = (category) => {
+    if (category.name === "Other") {
+      router.push("/category-products?categoryName=Other");
+    } else {
+      router.push(
+        `/category-products?categoryId=${category.id}`
+      );
+    }
   };
+
+  const displayedCategories = [
+    ...mainCategories,
+    { id: "other", name: "Other" },
+  ];
 
   return (
     <View style={styles.container}>
@@ -35,18 +53,18 @@ export default function CategorySection({ categories = [] }) {
         <Text style={styles.title}>Categories</Text>
 
         <Pressable
-          onPress={() => router.push("/(tabs)/category")}
+          onPress={() => router.push("/category-products")}
         >
           <Text style={styles.seeAll}>See all</Text>
         </Pressable>
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {categories.map((category) => (
+        {displayedCategories.map((category) => (
           <Pressable
             key={category.id}
             style={styles.category}
-            onPress={() => openCategory(category.id)}
+            onPress={() => openCategory(category)}
           >
             <View style={styles.emojiContainer}>
               <Text style={styles.emoji}>
