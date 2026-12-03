@@ -11,6 +11,8 @@ import {
   Pressable,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 
 import {
   getFarmerOrders,
@@ -151,19 +153,27 @@ export default function Orders() {
     return status?.replaceAll("_", " ") || "Unknown";
   };
 
+  // Loading screen
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2E7D32" />
-        <Text style={styles.loadingText}>Loading orders...</Text>
-      </View>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <StatusBar style="dark" backgroundColor="#f5f5f5" />
+
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#2E7D32" />
+          <Text style={styles.loadingText}>Loading orders...</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <StatusBar style="dark" backgroundColor="#f5f5f5" />
+
       <Text style={styles.title}>Farmer Orders</Text>
 
+      {/* Feedback message */}
       {feedback !== "" && (
         <View style={styles.feedback}>
           <Text style={styles.feedbackText}>{feedback}</Text>
@@ -174,6 +184,7 @@ export default function Orders() {
         </View>
       )}
 
+      {/* Orders list */}
       {error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
@@ -190,6 +201,7 @@ export default function Orders() {
           data={orders}
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={true}
           ListEmptyComponent={
             <Text style={styles.emptyText}>
               You don't have any orders yet.
@@ -233,6 +245,7 @@ export default function Orders() {
                   Buyer ID: {item.buyer_id}
                 </Text>
 
+                {/* View order items */}
                 <TouchableOpacity
                   style={styles.detailsButton}
                   onPress={() => handleViewDetails(item.id)}
@@ -244,6 +257,7 @@ export default function Orders() {
                   </Text>
                 </TouchableOpacity>
 
+                {/* Order details */}
                 {isExpanded && (
                   <View style={styles.details}>
                     <Text style={styles.sectionTitle}>
@@ -281,6 +295,7 @@ export default function Orders() {
                   </View>
                 )}
 
+                {/* Order status actions */}
                 {actions.length > 0 && (
                   <View style={styles.actions}>
                     {actions.map((action) => (
@@ -358,7 +373,7 @@ export default function Orders() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 

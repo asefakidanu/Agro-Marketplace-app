@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from "react-native";
 import { router } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -60,91 +62,109 @@ export default function AccountScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.heading}>My Account</Text>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <StatusBar style="dark" backgroundColor="#F5F5F5" />
 
-      {/* Profile */}
-      <View style={styles.profile}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {user?.full_name?.charAt(0)?.toUpperCase() || "U"}
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.heading}>My Account</Text>
+
+        {/* Profile */}
+        <View style={styles.profile}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {user?.full_name?.charAt(0)?.toUpperCase() || "U"}
+            </Text>
+          </View>
+
+          <Text style={styles.name}>
+            {user?.full_name || "User"}
+          </Text>
+
+          <Text style={styles.role}>
+            {user?.role?.toUpperCase()}
           </Text>
         </View>
 
-        <Text style={styles.name}>
-          {user?.full_name || "User"}
-        </Text>
+        {/* Account Information */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            Account Information
+          </Text>
 
-        <Text style={styles.role}>
-          {user?.role?.toUpperCase()}
-        </Text>
-      </View>
+          <Text style={styles.info}>
+            Name: {user?.full_name || "Not available"}
+          </Text>
 
-      {/* Account Information */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>
-          Account Information
-        </Text>
+          <Text style={styles.info}>
+            Email: {user?.email || "Not available"}
+          </Text>
 
-        <Text style={styles.info}>
-          Name: {user?.full_name || "Not available"}
-        </Text>
+          <Text style={styles.info}>
+            Phone: {user?.phone || "Not available"}
+          </Text>
 
-        <Text style={styles.info}>
-          Email: {user?.email || "Not available"}
-        </Text>
+          <Text style={styles.info}>
+            Account Type: {user?.role || "Not available"}
+          </Text>
+        </View>
 
-        <Text style={styles.info}>
-          Phone: {user?.phone || "Not available"}
-        </Text>
+        {/* Menu */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Menu</Text>
 
-        <Text style={styles.info}>
-          Account Type: {user?.role || "Not available"}
-        </Text>
-      </View>
+          {menuItems.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.menuItem}
+              onPress={item.onPress}
+            >
+              <Text style={styles.menuText}>
+                {item.title}
+              </Text>
 
-      {/* Menu */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Menu</Text>
+              <Text style={styles.arrow}>›</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
-        {menuItems.map((item, index) => (
-          <TouchableOpacity
-            key={index}
-            style={styles.menuItem}
-            onPress={item.onPress}
-          >
-            <Text style={styles.menuText}>
-              {item.title}
-            </Text>
-
-            <Text style={styles.arrow}>›</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* Logout */}
-      <TouchableOpacity
-        style={styles.logoutButton}
-        onPress={handleLogout}
-      >
-        <Text style={styles.logoutText}>Logout</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        {/* Logout */}
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={handleLogout}
+        >
+          <Text style={styles.logoutText}>Logout</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
     backgroundColor: "#F5F5F5",
-    padding: 16,
   },
+
+  container: {
+    flex: 1,
+  },
+
+  content: {
+    padding: 16,
+    paddingBottom: 30,
+  },
+
   heading: {
     fontSize: 25,
     fontWeight: "bold",
     color: "#222",
     marginBottom: 20,
   },
+
   profile: {
     backgroundColor: "#fff",
     padding: 25,
@@ -152,6 +172,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
   },
+
   avatar: {
     width: 75,
     height: 75,
@@ -161,38 +182,45 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
+
   avatarText: {
     fontSize: 30,
     color: "#fff",
     fontWeight: "bold",
   },
+
   name: {
     fontSize: 20,
     fontWeight: "bold",
     color: "#222",
   },
+
   role: {
     color: "#2E7D32",
     marginTop: 5,
     fontWeight: "bold",
   },
+
   section: {
     backgroundColor: "#fff",
     padding: 16,
     borderRadius: 10,
     marginBottom: 20,
   },
+
   sectionTitle: {
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 15,
     color: "#222",
   },
+
   info: {
     fontSize: 15,
     color: "#555",
     marginBottom: 12,
   },
+
   menuItem: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -201,14 +229,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#eee",
   },
+
   menuText: {
     fontSize: 16,
     color: "#333",
   },
+
   arrow: {
     fontSize: 23,
     color: "#888",
   },
+
   logoutButton: {
     backgroundColor: "#D32F2F",
     padding: 16,
@@ -216,6 +247,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 30,
   },
+
   logoutText: {
     color: "#fff",
     fontSize: 16,

@@ -53,25 +53,40 @@ export default function HomeHeader() {
           </Text>
         </View>
 
-        {/* Notification Bell */}
-        <Pressable
-          onPress={() => router.push("/notifications")}
-          style={styles.notification}
-        >
-          <Ionicons
-            name="notifications-outline"
-            size={28}
-            color="#2E7D32"
-          />
+        {/* Header Actions */}
+        <View style={styles.headerActions}>
+          {/* Notification Bell */}
+          <Pressable
+            onPress={() => router.push("/notifications")}
+            style={styles.headerButton}
+          >
+            <Ionicons
+              name="notifications-outline"
+              size={27}
+              color="#2E7D32"
+            />
 
-          {unreadCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>
-                {unreadCount > 99 ? "99+" : unreadCount}
-              </Text>
-            </View>
-          )}
-        </Pressable>
+            {unreadCount > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+
+          {/* Account Profile */}
+          <Pressable
+            onPress={() => router.push("/account")}
+            style={styles.headerButton}
+          >
+            <Ionicons
+              name="person-circle-outline"
+              size={30}
+              color="#2E7D32"
+            />
+          </Pressable>
+        </View>
       </View>
 
       {/* Banner */}
@@ -129,7 +144,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
-  notification: {
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  headerButton: {
     padding: 8,
     position: "relative",
   },

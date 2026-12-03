@@ -10,16 +10,26 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Keyboard,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 
 import { getCategories } from "../categories/categoryService";
 import { addProduct } from "./productService";
 
+const mainCategoryNames = [
+  "Vegetables",
+  "Grains",
+  "Fruits",
+  "Dairy",
+];
+
 export default function AddProduct() {
   const [categories, setCategories] = useState([]);
   const [categoryId, setCategoryId] = useState("");
+  const [selectedGroup, setSelectedGroup] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -28,14 +38,17 @@ export default function AddProduct() {
   const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Load categories
+  // Load categories from the database
   useEffect(() => {
     const loadCategories = async () => {
       try {
         const data = await getCategories();
         setCategories(data);
       } catch (error) {
-        console.log("Category error:", error.response?.data || error.message);
+        console.log(
+          "Category error:",
+          error.response?.data || error.message
+        );
         Alert.alert("Error", "Could not load categories");
       }
     };
@@ -43,13 +56,48 @@ export default function AddProduct() {
     loadCategories();
   }, []);
 
+  // Find a category by its name
+  const findCategory = (categoryName) => {
+    return categories.find(
+      (category) =>
+        category.name.toLowerCase() === categoryName.toLowerCase()
+    );
+  };
+
+  // Select a main category
+  const selectMainCategory = (categoryName) => {
+    const category = findCategory(categoryName);
+
+    if (!category) {
+      Alert.alert("Error", `${categoryName} category was not found`);
+      return;
+    }
+
+    setSelectedGroup(categoryName);
+    setCategoryId(String(category.id));
+  };
+
+  // Select Other
+  const selectOther = () => {
+    setSelectedGroup("Other");
+    setCategoryId("");
+  };
+
+  // Select Livestock or Root Crops
+  const selectOtherCategory = (category) => {
+    setCategoryId(String(category.id));
+  };
+
   // Select image
   const pickImage = async () => {
     const permission =
       await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permission.granted) {
-      Alert.alert("Permission required", "Please allow photo library access");
+      Alert.alert(
+        "Permission required",
+        "Please allow photo library access"
+      );
       return;
     }
 
@@ -78,7 +126,15 @@ export default function AddProduct() {
       Number(price) < 0 ||
       Number(quantity) < 0
     ) {
-      Alert.alert("Error", "Enter valid non-negative price and quantity");
+      Alert.alert(
+        "Error",
+        "Enter valid non-negative price and quantity"
+      );
+      return;
+    }
+
+    if (!categoryId) {
+      Alert.alert("Error", "Please select a product category");
       return;
     }
 
@@ -87,7 +143,7 @@ export default function AddProduct() {
 
       const product = await addProduct({
         name: name.trim(),
-        category_id: categoryId || null,
+        category_id: categoryId,
         description: description.trim(),
         price,
         unit: unit.trim(),
@@ -97,9 +153,8 @@ export default function AddProduct() {
 
       console.log("Product created:", product);
 
-      // Navigate to My Products after successful creation
+      Keyboard.dismiss();
       router.replace("/(tabs)/my-products");
-
     } catch (error) {
       console.log("Product error:", error);
       console.log("Backend response:", error.response?.data);
@@ -115,106 +170,181 @@ export default function AddProduct() {
     }
   };
 
+  // Existing categories that belong under Other
+  const otherCategories = categories.filter((category) =>
+    ["Livestock", "Root Crops"].includes(category.name)
+  );
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Text style={styles.title}>Add Product</Text>
+    <View style={styles.container}>
+      <StatusBar style="dark" backgroundColor="#fff" />
 
-      <Text style={styles.label}>Product Name *</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter product name"
-        value={name}
-        onChangeText={setName}
-      />
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={true}
+      >
+        <Text style={styles.title}>Add Product</Text>
 
-      <Text style={styles.label}>Category</Text>
-      <View style={styles.categories}>
-        {categories.map((category) => (
+        <Text style={styles.label}>Product Name *</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter product name"
+          value={name}
+          onChangeText={setName}
+        />
+
+        <Text style={styles.label}>Category *</Text>
+
+        <View style={styles.categories}>
+          {mainCategoryNames.map((categoryName) => {
+            const category = findCategory(categoryName);
+            const selected =
+              selectedGroup === categoryName;
+
+            return (
+              <TouchableOpacity
+                key={categoryName}
+                style={[
+                  styles.category,
+                  selected && styles.selectedCategory,
+                ]}
+                onPress={() => selectMainCategory(categoryName)}
+              >
+                <Text
+                  style={[
+                    styles.categoryText,
+                    selected && styles.selectedCategoryText,
+                  ]}
+                >
+                  {categoryName}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+
           <TouchableOpacity
-            key={category.id}
             style={[
               styles.category,
-              String(categoryId) === String(category.id) &&
-                styles.selectedCategory,
+              selectedGroup === "Other" && styles.selectedCategory,
             ]}
-            onPress={() => setCategoryId(String(category.id))}
+            onPress={selectOther}
           >
             <Text
               style={[
                 styles.categoryText,
-                String(categoryId) === String(category.id) &&
+                selectedGroup === "Other" &&
                   styles.selectedCategoryText,
               ]}
             >
-              {category.name}
+              Other
             </Text>
           </TouchableOpacity>
-        ))}
-      </View>
+        </View>
 
-      <Text style={styles.label}>Description</Text>
-      <TextInput
-        style={[styles.input, styles.textArea]}
-        placeholder="Enter product description"
-        value={description}
-        onChangeText={setDescription}
-        multiline
-      />
+        {selectedGroup === "Other" && (
+          <View style={styles.subcategoryContainer}>
+            <Text style={styles.subcategoryTitle}>
+              Select Other Category
+            </Text>
 
-      <Text style={styles.label}>Price (ETB) *</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter price"
-        value={price}
-        onChangeText={setPrice}
-        keyboardType="decimal-pad"
-      />
-
-      <Text style={styles.label}>Unit *</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Example: kg, quintal, piece"
-        value={unit}
-        onChangeText={setUnit}
-      />
-
-      <Text style={styles.label}>Quantity *</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter quantity"
-        value={quantity}
-        onChangeText={setQuantity}
-        keyboardType="decimal-pad"
-      />
-
-      <Text style={styles.label}>Product Image</Text>
-
-      <TouchableOpacity style={styles.imageButton} onPress={pickImage}>
-        <Text style={styles.imageButtonText}>
-          {image ? "Change Image" : "Choose Image"}
-        </Text>
-      </TouchableOpacity>
-
-      {image && (
-        <Image source={{ uri: image.uri }} style={styles.preview} />
-      )}
-
-      <TouchableOpacity
-        style={[styles.submitButton, loading && styles.disabledButton]}
-        onPress={handleSubmit}
-        disabled={loading}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.submitText}>Add Product</Text>
+            <View style={styles.categories}>
+              {otherCategories.map((category) => (
+                <TouchableOpacity
+                  key={category.id}
+                  style={[
+                    styles.category,
+                    String(categoryId) === String(category.id) &&
+                      styles.selectedCategory,
+                  ]}
+                  onPress={() => selectOtherCategory(category)}
+                >
+                  <Text
+                    style={[
+                      styles.categoryText,
+                      String(categoryId) === String(category.id) &&
+                        styles.selectedCategoryText,
+                    ]}
+                  >
+                    {category.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
         )}
-      </TouchableOpacity>
-    </ScrollView>
+
+        <Text style={styles.label}>Description</Text>
+        <TextInput
+          style={[styles.input, styles.textArea]}
+          placeholder="Enter product description"
+          value={description}
+          onChangeText={setDescription}
+          multiline
+        />
+
+        <Text style={styles.label}>Price (ETB) *</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter price"
+          value={price}
+          onChangeText={setPrice}
+          keyboardType="decimal-pad"
+        />
+
+        <Text style={styles.label}>Unit *</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Example: kg, quintal, piece"
+          value={unit}
+          onChangeText={setUnit}
+        />
+
+        <Text style={styles.label}>Quantity *</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter quantity"
+          value={quantity}
+          onChangeText={setQuantity}
+          keyboardType="decimal-pad"
+        />
+
+        <Text style={styles.label}>Product Image</Text>
+
+        <TouchableOpacity
+          style={styles.imageButton}
+          onPress={pickImage}
+        >
+          <Text style={styles.imageButtonText}>
+            {image ? "Change Image" : "Choose Image"}
+          </Text>
+        </TouchableOpacity>
+
+        {image && (
+          <Image
+            source={{ uri: image.uri }}
+            style={styles.preview}
+          />
+        )}
+
+        <TouchableOpacity
+          style={[
+            styles.submitButton,
+            loading && styles.disabledButton,
+          ]}
+          onPress={handleSubmit}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.submitText}>Add Product</Text>
+          )}
+        </TouchableOpacity>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -223,9 +353,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
+  scrollView: {
+    flex: 1,
+  },
   content: {
     padding: 20,
-    paddingBottom: 40,
+    paddingBottom: 50,
   },
   title: {
     fontSize: 24,
@@ -269,6 +402,17 @@ const styles = StyleSheet.create({
   },
   selectedCategoryText: {
     color: "#fff",
+  },
+  subcategoryContainer: {
+    marginTop: 15,
+    padding: 12,
+    backgroundColor: "#f5f5f5",
+    borderRadius: 8,
+  },
+  subcategoryTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 10,
   },
   imageButton: {
     padding: 14,

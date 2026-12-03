@@ -18,6 +18,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: "#888",
       }}
     >
+      {/* Home: Buyer, Farmer and Admin */}
       <Tabs.Screen
         name="index"
         options={{
@@ -28,28 +29,31 @@ export default function TabsLayout() {
         }}
       />
 
+      {/* Category: Buyer only */}
       <Tabs.Screen
         name="category"
         options={{
-          title: "Category",
-          href: isFarmer ? null : undefined,
+          title: "Categories",
+          href: isBuyer ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="grid-outline" color={color} size={size} />
           ),
         }}
       />
 
+      {/* Cart: Buyer only */}
       <Tabs.Screen
         name="cart"
         options={{
           title: "Cart",
-          href: isFarmer || isAdmin ? null : undefined,
+          href: isBuyer ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="cart-outline" color={color} size={size} />
           ),
         }}
       />
 
+      {/* My Products: Farmer only */}
       <Tabs.Screen
         name="my-products"
         options={{
@@ -61,6 +65,7 @@ export default function TabsLayout() {
         }}
       />
 
+      {/* Farmer Orders */}
       <Tabs.Screen
         name="orders"
         options={{
@@ -72,6 +77,7 @@ export default function TabsLayout() {
         }}
       />
 
+      {/* Buyer My Orders */}
       <Tabs.Screen
         name="my-orders"
         options={{
@@ -83,15 +89,7 @@ export default function TabsLayout() {
         }}
       />
 
-      <Tabs.Screen
-        name="account"
-        options={{
-          title: "Account",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" color={color} size={size} />
-          ),
-        }}
-      />
+      
     </Tabs>
   );
 }

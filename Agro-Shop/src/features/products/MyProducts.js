@@ -12,6 +12,8 @@ import {
   Pressable,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 
 import {
   getMyProducts,
@@ -116,17 +118,25 @@ export default function MyProducts() {
     }
   };
 
+  // Loading screen
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2E7D32" />
-        <Text style={styles.loadingText}>Loading products...</Text>
-      </View>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <StatusBar style="dark" backgroundColor="#f5f5f5" />
+
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#2E7D32" />
+          <Text style={styles.loadingText}>Loading products...</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <StatusBar style="dark" backgroundColor="#f5f5f5" />
+
+      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>My Products</Text>
 
@@ -138,15 +148,18 @@ export default function MyProducts() {
         </TouchableOpacity>
       </View>
 
+      {/* Success and error messages */}
       {message !== "" && (
         <View style={styles.messageBox}>
           <Text style={styles.messageText}>{message}</Text>
+
           <Pressable onPress={() => setMessage("")}>
             <Text style={styles.closeMessage}>×</Text>
           </Pressable>
         </View>
       )}
 
+      {/* Product list or error */}
       {error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
@@ -163,6 +176,7 @@ export default function MyProducts() {
           data={products}
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={true}
           ListEmptyComponent={
             <Text style={styles.emptyText}>
               You haven't added any products yet.
@@ -203,6 +217,7 @@ export default function MyProducts() {
                   Status: {item.status}
                 </Text>
 
+                {/* Edit and Delete buttons */}
                 <View style={styles.actions}>
                   <TouchableOpacity
                     style={styles.editButton}
@@ -222,6 +237,7 @@ export default function MyProducts() {
                   </TouchableOpacity>
                 </View>
 
+                {/* Availability button */}
                 <TouchableOpacity
                   style={[
                     styles.statusButton,
@@ -288,7 +304,7 @@ export default function MyProducts() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 
