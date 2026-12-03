@@ -1,3 +1,6 @@
+
+
+
 import * as CartModel from "./cart.model.js";
 import { getProductById } from "../products/product.service.js";
 
@@ -93,7 +96,7 @@ export const updateCartQuantity = async (buyerId, itemId, quantity) => {
   }
 
   const cart = await getOrCreateCart(buyerId);
-  const item = await CartModel.findCartItemById(cart.id, itemId);
+  const item = await CartModel.findCartItem(cart.id, itemId);
 
   if (!item) {
     throw createError("Cart item not found", 404);

@@ -1,6 +1,4 @@
 
-
-
 import sql from "../../config/database.js";
 
 // Search and filter products
@@ -17,27 +15,52 @@ export const searchProducts = async (filters) => {
       p.category_id,
       c.name AS category_name,
       u.full_name AS farmer_name
+
     FROM products p
+
     JOIN users u ON p.farmer_id = u.id
+
     LEFT JOIN categories c ON p.category_id = c.id
+
     WHERE p.status = 'available'
       AND p.quantity > 0
+
       AND (
-        ${filters.name ? filters.name : null} IS NULL
-        OR p.name ILIKE ${filters.name ? `%${filters.name}%` : null}
+        ${filters.name}::TEXT IS NULL
+        OR NOT EXISTS (
+          SELECT 1
+          FROM unnest(
+            string_to_array(
+              LOWER(TRIM(${filters.name}::TEXT)),
+              ' '
+            )
+          ) AS terms(term)
+
+          WHERE terms.term <> ''
+            AND NOT (
+              p.name ILIKE '%' || terms.term || '%'
+              OR COALESCE(p.description, '') ILIKE '%' || terms.term || '%'
+              OR COALESCE(c.name, '') ILIKE '%' || terms.term || '%'
+              OR COALESCE(u.full_name, '') ILIKE '%' || terms.term || '%'
+            )
+        )
       )
+
       AND (
-        ${filters.category_id || null} IS NULL
-        OR p.category_id = ${filters.category_id || null}
+        ${filters.category_id}::INTEGER IS NULL
+        OR p.category_id = ${filters.category_id}::INTEGER
       )
+
       AND (
-        ${filters.min_price ?? null} IS NULL
-        OR p.price >= ${filters.min_price ?? null}
+        ${filters.min_price}::NUMERIC IS NULL
+        OR p.price >= ${filters.min_price}::NUMERIC
       )
+
       AND (
-        ${filters.max_price ?? null} IS NULL
-        OR p.price <= ${filters.max_price ?? null}
+        ${filters.max_price}::NUMERIC IS NULL
+        OR p.price <= ${filters.max_price}::NUMERIC
       )
+
     ORDER BY p.created_at DESC
   `;
 };
