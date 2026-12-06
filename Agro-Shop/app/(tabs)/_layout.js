@@ -18,7 +18,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: "#888",
       }}
     >
-      {/* Home: Buyer, Farmer and Admin */}
+      {/* Home: All roles */}
       <Tabs.Screen
         name="index"
         options={{
@@ -29,7 +29,7 @@ export default function TabsLayout() {
         }}
       />
 
-      {/* Category: Buyer only */}
+      {/* Buyer: Categories */}
       <Tabs.Screen
         name="category"
         options={{
@@ -41,7 +41,7 @@ export default function TabsLayout() {
         }}
       />
 
-      {/* Cart: Buyer only */}
+      {/* Buyer: Cart */}
       <Tabs.Screen
         name="cart"
         options={{
@@ -53,7 +53,7 @@ export default function TabsLayout() {
         }}
       />
 
-      {/* My Products: Farmer only */}
+      {/* Farmer: My Products */}
       <Tabs.Screen
         name="my-products"
         options={{
@@ -65,7 +65,7 @@ export default function TabsLayout() {
         }}
       />
 
-      {/* Farmer Orders */}
+      {/* Farmer: Orders */}
       <Tabs.Screen
         name="orders"
         options={{
@@ -77,7 +77,7 @@ export default function TabsLayout() {
         }}
       />
 
-      {/* Buyer My Orders */}
+      {/* Buyer: My Orders */}
       <Tabs.Screen
         name="my-orders"
         options={{
@@ -89,7 +89,41 @@ export default function TabsLayout() {
         }}
       />
 
-      
+      {/* Admin: Users */}
+      <Tabs.Screen
+        name="users"
+        options={{
+          title: "Users",
+          href: isAdmin ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="people-outline" color={color} size={size} />
+          ),
+        }}
+      />
+
+      {/* Admin: Products */}
+      <Tabs.Screen
+        name="admin-products"
+        options={{
+          title: "Products",
+          href: isAdmin ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="cube-outline" color={color} size={size} />
+          ),
+        }}
+      />
+
+      {/* Admin: All Orders */}
+      <Tabs.Screen
+        name="admin-orders"
+        options={{
+          title: "Orders",
+          href: isAdmin ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="receipt-outline" color={color} size={size} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
