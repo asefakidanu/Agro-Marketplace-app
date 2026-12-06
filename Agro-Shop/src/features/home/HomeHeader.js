@@ -10,33 +10,53 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { router, usePathname } from "expo-router";
 
+import { useAuth } from "../../context/AuthContext";
 import { getNotifications } from "../notifications/notificationService";
 
 export default function HomeHeader() {
   const [unreadCount, setUnreadCount] = useState(0);
 
+  const { user } = useAuth();
   const pathname = usePathname();
 
-  const loadUnreadCount = async () => {
-    try {
-      const notifications = await getNotifications();
-
-      const unread = notifications.filter(
-        (item) => !item.is_read
-      ).length;
-
-      setUnreadCount(unread);
-    } catch (error) {
-      console.log(
-        "Failed to load notification count:",
-        error.response?.data || error.message
-      );
-    }
-  };
-
   useEffect(() => {
+    let isActive = true;
+
+    const loadUnreadCount = async () => {
+      // Don't load notifications after logout
+      if (!user) {
+        setUnreadCount(0);
+        return;
+      }
+
+      try {
+        const notifications = await getNotifications();
+
+        const unread = notifications.filter(
+          (item) => !item.is_read
+        ).length;
+
+        if (isActive) {
+          setUnreadCount(unread);
+        }
+      } catch (error) {
+        if (isActive) {
+          setUnreadCount(0);
+        }
+
+        console.log(
+          "Failed to load notification count:",
+          error.response?.data || error.message
+        );
+      }
+    };
+
     loadUnreadCount();
-  }, [pathname]);
+
+    return () => {
+      isActive = false;
+    };
+  }, [pathname, user?.id]);
 
   return (
     <View style={styles.container}>
@@ -60,7 +80,7 @@ export default function HomeHeader() {
             color="#2E7D32"
           />
 
-          {unreadCount > 0 && (
+          {user && unreadCount > 0 && (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>
                 {unreadCount > 99 ? "99+" : unreadCount}

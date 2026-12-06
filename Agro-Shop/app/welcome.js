@@ -4,7 +4,7 @@ import {
   View,
   Text,
   StyleSheet,
-  ImageBackground,
+  Image,
   TouchableOpacity,
   StatusBar,
 } from "react-native";
@@ -14,12 +14,14 @@ export default function WelcomeScreen() {
   const router = useRouter();
 
   return (
-    <ImageBackground
-      source={require("../assets/images/farm-background.jpg")}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <View style={styles.background}>
       <StatusBar barStyle="light-content" />
+
+      <Image
+        source={require("../assets/images/farm-background.jpg")}
+        style={styles.backgroundImage}
+        resizeMode="cover"
+      />
 
       <View style={styles.overlay}>
         <View style={styles.content}>
@@ -62,13 +64,24 @@ export default function WelcomeScreen() {
           </TouchableOpacity>
         </View>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   background: {
     flex: 1,
+    backgroundColor: "#333333",
+  },
+
+  backgroundImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: "100%",
+    height: "100%",
   },
 
   overlay: {

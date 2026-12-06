@@ -1,14 +1,76 @@
 
+import { Platform, View } from "react-native";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { NavigationBar } from "expo-navigation-bar";
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { AuthProvider } from "../src/context/AuthContext";
 
-export default function RootLayout() {
+function SystemBarBackgrounds() {
+  const insets = useSafeAreaInsets();
+
+  if (Platform.OS !== "android") {
+    return null;
+  }
+
   return (
-    <AuthProvider>
+    <>
+      {/* Blue background behind the phone status bar */}
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: insets.top,
+          backgroundColor: "#1976D2",
+          zIndex: 100,
+        }}
+      />
+
+      {/* Green background behind phone navigation buttons */}
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: insets.bottom,
+          backgroundColor: "#2E7D32",
+          zIndex: 100,
+        }}
+      />
+    </>
+  );
+}
+
+function AppLayout() {
+  return (
+    <>
+      <StatusBar style="light" />
+      {Platform.OS === "android" && <NavigationBar style="light" />}
+
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="account" />
       </Stack>
-    </AuthProvider>
+
+      <SystemBarBackgrounds />
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <AuthProvider>
+        <AppLayout />
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
