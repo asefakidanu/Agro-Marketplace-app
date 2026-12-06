@@ -108,3 +108,20 @@ export const updateOrderStatus = async (id, status) => {
 
   return order;
 };
+
+
+
+ // Get all orders for admin
+export const findAllOrders = async () => {
+  return await sql`
+    SELECT
+      o.*,
+      buyer.full_name AS buyer_name,
+      farmer.full_name AS farmer_name
+    FROM orders o
+    JOIN users buyer ON o.buyer_id = buyer.id
+    JOIN users farmer ON o.farmer_id = farmer.id
+    ORDER BY o.created_at DESC
+  `;
+};
+

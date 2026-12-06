@@ -1,5 +1,6 @@
 
 import express from "express";
+
 import {
   placeOrder,
   getMyOrders,
@@ -7,6 +8,7 @@ import {
   getOrderDetails,
   changeOrderStatus,
   cancelOrder,
+  getAllOrders,
 } from "./order.controller.js";
 
 import { requireAuth } from "../../middleware/authMiddleware.js";
@@ -25,7 +27,10 @@ router.patch("/:id/cancel", requireRole("buyer"), cancelOrder);
 router.get("/farmer-orders", requireRole("farmer"), getFarmerOrders);
 router.patch("/:id/status", requireRole("farmer"), changeOrderStatus);
 
-// Buyer or farmer can view their own order
-router.get("/:id", requireRole("buyer", "farmer"), getOrderDetails);
+// Admin route
+router.get("/admin-orders", requireRole("admin"), getAllOrders);
+
+// Buyer, farmer, or admin can view order details
+router.get("/:id", requireRole("buyer", "farmer", "admin"), getOrderDetails);
 
 export default router;

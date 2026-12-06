@@ -101,3 +101,19 @@ export const cancelOrder = async (req, res, next) => {
     next(error);
   }
 };
+
+
+ // Get all orders for admin
+export const getAllOrders = async (req, res, next) => {
+  try {
+    const orders = await OrderService.getAllOrders();
+
+    res.status(200).json({
+      success: true,
+      data: orders,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
