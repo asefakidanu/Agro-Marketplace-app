@@ -21,7 +21,7 @@ export default function AccountScreen() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/(auth)/login");
+    router.replace("/welcome");
   };
 
   const menuItems = [

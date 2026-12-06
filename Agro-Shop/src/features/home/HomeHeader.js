@@ -3,20 +3,19 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  Image,
   Pressable,
   StyleSheet,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
-import { router, useIsFocused } from "expo-router";
+import { router, usePathname } from "expo-router";
 
 import { getNotifications } from "../notifications/notificationService";
 
 export default function HomeHeader() {
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const isFocused = useIsFocused();
+  const pathname = usePathname();
 
   const loadUnreadCount = async () => {
     try {
@@ -36,85 +35,51 @@ export default function HomeHeader() {
   };
 
   useEffect(() => {
-    if (isFocused) {
-      loadUnreadCount();
-    }
-  }, [isFocused]);
+    loadUnreadCount();
+  }, [pathname]);
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.logo}>Agro-Shop</Text>
+      <View>
+        <Text style={styles.logo}>Agro-Shop</Text>
 
-          <Text style={styles.subtitle}>
-            Fresh products, directly from farmers
-          </Text>
-        </View>
-
-        {/* Header Actions */}
-        <View style={styles.headerActions}>
-          {/* Notification Bell */}
-          <Pressable
-            onPress={() => router.push("/notifications")}
-            style={styles.headerButton}
-          >
-            <Ionicons
-              name="notifications-outline"
-              size={27}
-              color="#2E7D32"
-            />
-
-            {unreadCount > 0 && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </Text>
-              </View>
-            )}
-          </Pressable>
-
-          {/* Account Profile */}
-          <Pressable
-            onPress={() => router.push("/account")}
-            style={styles.headerButton}
-          >
-            <Ionicons
-              name="person-circle-outline"
-              size={30}
-              color="#2E7D32"
-            />
-          </Pressable>
-        </View>
+        <Text style={styles.subtitle}>
+          Fresh products, directly from farmers
+        </Text>
       </View>
 
-      {/* Banner */}
-      <View style={styles.banner}>
-        <Image
-          source={{
-            uri: "https://images.unsplash.com/photo-1604337214275-86010944959d?auto=format&fit=crop&w=1200&q=80",
-          }}
-          style={styles.bannerImage}
-          resizeMode="cover"
-        />
+      <View style={styles.headerActions}>
+        {/* Notifications */}
+        <Pressable
+          onPress={() => router.push("/notifications")}
+          style={styles.headerButton}
+        >
+          <Ionicons
+            name="notifications-outline"
+            size={27}
+            color="#2E7D32"
+          />
 
-        <View style={styles.overlay}>
-          <Text style={styles.bannerTitle}>
-            Fresh from local farms
-          </Text>
+          {unreadCount > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </Text>
+            </View>
+          )}
+        </Pressable>
 
-          <Text style={styles.bannerText}>
-            Discover fresh agricultural products
-            at affordable prices.
-          </Text>
-
-          <View style={styles.bannerButton}>
-            <Text style={styles.buttonText}>
-              Shop Now
-            </Text>
-          </View>
-        </View>
+        {/* Account */}
+        <Pressable
+          onPress={() => router.push("/account")}
+          style={styles.headerButton}
+        >
+          <Ionicons
+            name="person-circle-outline"
+            size={30}
+            color="#2E7D32"
+          />
+        </Pressable>
       </View>
     </View>
   );
@@ -122,14 +87,15 @@ export default function HomeHeader() {
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 20,
-  },
-
-  header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 20,
+    paddingHorizontal: 16,
+    paddingTop: 45,
+    paddingBottom: 15,
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#EEEEEE",
   },
 
   logo: {
@@ -169,55 +135,8 @@ const styles = StyleSheet.create({
   },
 
   badgeText: {
-    color: "#fff",
+    color: "#FFFFFF",
     fontSize: 10,
     fontWeight: "bold",
-  },
-
-  banner: {
-    height: 175,
-    borderRadius: 15,
-    overflow: "hidden",
-    justifyContent: "flex-end",
-  },
-
-  bannerImage: {
-    ...StyleSheet.absoluteFillObject,
-    width: "100%",
-    height: "100%",
-  },
-
-  overlay: {
-    flex: 1,
-    justifyContent: "flex-end",
-    padding: 18,
-    backgroundColor: "rgba(0,0,0,0.4)",
-  },
-
-  bannerTitle: {
-    color: "#fff",
-    fontSize: 23,
-    fontWeight: "bold",
-  },
-
-  bannerText: {
-    color: "#fff",
-    fontSize: 13,
-    marginTop: 6,
-  },
-
-  bannerButton: {
-    backgroundColor: "#fff",
-    alignSelf: "flex-start",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginTop: 12,
-  },
-
-  buttonText: {
-    color: "#2E7D32",
-    fontWeight: "bold",
-    fontSize: 12,
   },
 });

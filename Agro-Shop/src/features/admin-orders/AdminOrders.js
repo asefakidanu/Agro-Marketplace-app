@@ -1,6 +1,4 @@
 
-
-
 import React, { useCallback, useState } from "react";
 import {
   View,
@@ -72,23 +70,33 @@ export default function AdminOrders() {
     }
   };
 
+  const formatStatus = (status) => {
+    return status.replaceAll("_", " ");
+  };
+
   const filteredOrders =
     selectedStatus === "all"
       ? orders
       : orders.filter((order) => order.status === selectedStatus);
 
-  const formatStatus = (status) => {
-    return status.replaceAll("_", " ");
-  };
-
   const renderOrder = ({ item }) => (
     <View style={styles.orderCard}>
       <View style={styles.orderHeader}>
         <Text style={styles.orderId}>Order #{item.id}</Text>
+
         <Text style={styles.status}>
           {formatStatus(item.status)}
         </Text>
       </View>
+
+      <TouchableOpacity
+        style={styles.detailsButton}
+        onPress={() => openOrderDetails(item)}
+      >
+        <Text style={styles.detailsButtonText}>
+          View Details
+        </Text>
+      </TouchableOpacity>
 
       <Text style={styles.info}>
         Buyer: {item.buyer_name}
@@ -105,15 +113,6 @@ export default function AdminOrders() {
       <Text style={styles.info}>
         Method: {item.fulfillment_method}
       </Text>
-
-      <TouchableOpacity
-        style={styles.detailsButton}
-        onPress={() => openOrderDetails(item)}
-      >
-        <Text style={styles.detailsButtonText}>
-          View Details
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 
@@ -121,32 +120,36 @@ export default function AdminOrders() {
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>All Orders</Text>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.filterContainer}
-      >
-        {statuses.map((status) => (
-          <TouchableOpacity
-            key={status}
-            style={[
-              styles.filterButton,
-              selectedStatus === status && styles.activeFilter,
-            ]}
-            onPress={() => setSelectedStatus(status)}
-          >
-            <Text
+      {/* Fixed filter buttons */}
+      <View style={styles.filterHeader}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterContainer}
+        >
+          {statuses.map((status) => (
+            <TouchableOpacity
+              key={status}
               style={[
-                styles.filterText,
-                selectedStatus === status && styles.activeFilterText,
+                styles.filterButton,
+                selectedStatus === status && styles.activeFilter,
               ]}
+              onPress={() => setSelectedStatus(status)}
             >
-              {formatStatus(status)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+              <Text
+                style={[
+                  styles.filterText,
+                  selectedStatus === status && styles.activeFilterText,
+                ]}
+              >
+                {formatStatus(status)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
 
+      {/* Scrollable order list */}
       {loading ? (
         <ActivityIndicator
           size="large"
@@ -158,7 +161,9 @@ export default function AdminOrders() {
           data={filteredOrders}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderOrder}
+          style={styles.orderList}
           contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <Text style={styles.emptyText}>
               No orders found.
@@ -167,6 +172,7 @@ export default function AdminOrders() {
         />
       )}
 
+      {/* Order details modal */}
       <Modal
         visible={!!selectedOrder}
         animationType="slide"
@@ -183,7 +189,10 @@ export default function AdminOrders() {
             </Text>
 
             {detailsLoading ? (
-              <ActivityIndicator size="large" color="#2E7D32" />
+              <ActivityIndicator
+                size="large"
+                color="#2E7D32"
+              />
             ) : orderDetails ? (
               <ScrollView>
                 <Text style={styles.detailText}>
@@ -253,7 +262,9 @@ export default function AdminOrders() {
                 setOrderDetails(null);
               }}
             >
-              <Text style={styles.closeButtonText}>Close</Text>
+              <Text style={styles.closeButtonText}>
+                Close
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -273,10 +284,13 @@ const styles = StyleSheet.create({
     color: "#222",
     margin: 16,
   },
+  filterHeader: {
+    backgroundColor: "#F5F7F5",
+    paddingVertical: 8,
+  },
   filterContainer: {
-    maxHeight: 48,
-    marginBottom: 10,
     paddingHorizontal: 12,
+    alignItems: "center",
   },
   filterButton: {
     paddingHorizontal: 14,
@@ -295,9 +309,13 @@ const styles = StyleSheet.create({
   activeFilterText: {
     color: "#FFF",
   },
+  orderList: {
+    flex: 1,
+  },
   list: {
     padding: 12,
     paddingBottom: 30,
+    flexGrow: 1,
   },
   orderCard: {
     backgroundColor: "#FFF",
@@ -309,6 +327,7 @@ const styles = StyleSheet.create({
   orderHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 12,
   },
   orderId: {
@@ -321,21 +340,21 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textTransform: "capitalize",
   },
-  info: {
-    fontSize: 14,
-    color: "#555",
-    marginBottom: 6,
-  },
   detailsButton: {
     backgroundColor: "#2E7D32",
     padding: 11,
     borderRadius: 7,
     alignItems: "center",
-    marginTop: 10,
+    marginBottom: 12,
   },
   detailsButtonText: {
     color: "#FFF",
     fontWeight: "bold",
+  },
+  info: {
+    fontSize: 14,
+    color: "#555",
+    marginBottom: 6,
   },
   loader: {
     marginTop: 40,
