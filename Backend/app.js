@@ -14,6 +14,8 @@ import favoriteRoutes from "./features/favorites/favorite.routes.js";
 import notificationRoutes from "./features/notifications/notification.route.js";
 import homeRoutes from "./features/home/home.routes.js";
 import searchRoutes from "./features/search/search.routes.js";
+import dashboardRoutes from "./features/dashboard/dashboardRoutes.js";
+
 
 
 
@@ -41,6 +43,7 @@ app.use("/api/favorites", favoriteRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/home", homeRoutes);
 app.use("/api/search", searchRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 
 export default app;
