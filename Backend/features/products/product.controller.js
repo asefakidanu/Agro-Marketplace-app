@@ -128,3 +128,37 @@ export const deleteProduct = async (req, res, next) => {
     next(error);
   }
 };
+
+
+
+ // Admin: Change product status
+export const adminChangeProductStatus = async (req, res, next) => {
+  try {
+    const product = await ProductService.adminChangeProductStatus(
+      req.params.id,
+      req.body.status
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Product status updated successfully",
+      data: product,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Admin: Delete product
+export const adminDeleteProduct = async (req, res, next) => {
+  try {
+    await ProductService.adminDeleteProduct(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Product deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

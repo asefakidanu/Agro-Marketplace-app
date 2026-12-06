@@ -9,6 +9,8 @@ import {
   updateProduct,
   changeProductStatus,
   deleteProduct,
+  adminChangeProductStatus,
+  adminDeleteProduct,
 } from "./product.controller.js";
 
 import { requireAuth } from "../../middleware/authMiddleware.js";
@@ -26,6 +28,21 @@ router.get(
   requireAuth,
   requireRole("farmer"),
   getMyProducts
+);
+
+// Admin-only routes
+router.patch(
+  "/admin/:id/status",
+  requireAuth,
+  requireRole("admin"),
+  adminChangeProductStatus
+);
+
+router.delete(
+  "/admin/:id",
+  requireAuth,
+  requireRole("admin"),
+  adminDeleteProduct
 );
 
 // Public route

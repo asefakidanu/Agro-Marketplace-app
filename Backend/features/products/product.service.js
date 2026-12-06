@@ -173,3 +173,46 @@ export const reduceStock = async (productId, quantity) => {
 export const restoreStock = async (productId, quantity) => {
   return await ProductModel.restoreProductStock(productId, quantity);
 };
+
+
+ // Admin: Change any product's availability
+export const adminChangeProductStatus = async (productId, status) => {
+  validateId(productId);
+
+  const product = await ProductModel.findProductById(productId);
+
+  if (!product) {
+    throw createError("Product not found", 404);
+  }
+
+  if (!["available", "unavailable"].includes(status)) {
+    throw createError("Invalid product status", 400);
+  }
+
+  return await ProductModel.updateProductStatus(productId, status);
+};
+
+// Admin: Delete any product
+export const adminDeleteProduct = async (productId) => {
+  validateId(productId);
+
+  const product = await ProductModel.findProductById(productId);
+
+  if (!product) {
+    throw createError("Product not found", 404);
+  }
+
+  try {
+    return await ProductModel.deleteProduct(productId);
+  } catch (error) {
+    if (error.code === "23503") {
+      throw createError(
+        "This product is already used in a cart or order and cannot be deleted",
+        409
+      );
+    }
+
+    throw error;
+  }
+};
+
