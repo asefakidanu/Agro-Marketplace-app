@@ -1,3 +1,4 @@
+
 import sql from "../../config/database.js";
 
 // Find buyer's cart
@@ -44,13 +45,27 @@ export const findCartItems = async (cartId) => {
   `;
 };
 
-// Find a cart item by product ID
+// Find cart item by product ID
+// Used when adding an existing product to cart
 export const findCartItem = async (cartId, productId) => {
   const [item] = await sql`
     SELECT *
     FROM cart_items
     WHERE cart_id = ${cartId}
       AND product_id = ${productId}
+  `;
+
+  return item;
+};
+
+// Find cart item by cart item ID
+// Used when updating quantity
+export const findCartItemById = async (cartId, itemId) => {
+  const [item] = await sql`
+    SELECT *
+    FROM cart_items
+    WHERE cart_id = ${cartId}
+      AND id = ${itemId}
   `;
 
   return item;

@@ -1,6 +1,4 @@
 
-
-
 import * as CartModel from "./cart.model.js";
 import { getProductById } from "../products/product.service.js";
 
@@ -63,7 +61,10 @@ export const addToCart = async (buyerId, productId, quantity) => {
   const product = await checkProduct(productId, quantity);
   const cart = await getOrCreateCart(buyerId);
 
-  const existingItem = await CartModel.findCartItem(cart.id, productId);
+  const existingItem = await CartModel.findCartItem(
+    cart.id,
+    productId
+  );
 
   if (existingItem) {
     const newQuantity = Number(existingItem.quantity) + quantity;
@@ -79,7 +80,11 @@ export const addToCart = async (buyerId, productId, quantity) => {
     );
   }
 
-  return await CartModel.addCartItem(cart.id, productId, quantity);
+  return await CartModel.addCartItem(
+    cart.id,
+    productId,
+    quantity
+  );
 };
 
 // Update cart item quantity
@@ -96,7 +101,12 @@ export const updateCartQuantity = async (buyerId, itemId, quantity) => {
   }
 
   const cart = await getOrCreateCart(buyerId);
-  const item = await CartModel.findCartItem(cart.id, itemId);
+
+  // Find using cart item ID, not product ID
+  const item = await CartModel.findCartItemById(
+    cart.id,
+    itemId
+  );
 
   if (!item) {
     throw createError("Cart item not found", 404);
@@ -104,14 +114,21 @@ export const updateCartQuantity = async (buyerId, itemId, quantity) => {
 
   await checkProduct(item.product_id, quantity);
 
-  return await CartModel.updateCartItem(cart.id, itemId, quantity);
+  return await CartModel.updateCartItem(
+    cart.id,
+    itemId,
+    quantity
+  );
 };
 
 // Remove one item
 export const removeFromCart = async (buyerId, itemId) => {
   const cart = await getOrCreateCart(buyerId);
 
-  const item = await CartModel.removeCartItem(cart.id, Number(itemId));
+  const item = await CartModel.removeCartItem(
+    cart.id,
+    Number(itemId)
+  );
 
   if (!item) {
     throw createError("Cart item not found", 404);
