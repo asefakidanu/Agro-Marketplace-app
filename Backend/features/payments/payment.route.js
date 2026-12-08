@@ -5,6 +5,7 @@ import {
   createPayment,
   getOrderPayments,
   confirmPayment,
+  simulatePayment,
 } from "./payment.controller.js";
 
 import { requireAuth } from "../../middleware/authMiddleware.js";
@@ -17,6 +18,13 @@ router.use(requireAuth);
 // Buyer routes
 router.post("/", requireRole("buyer"), createPayment);
 router.get("/order/:orderId", requireRole("buyer"), getOrderPayments);
+
+// Buyer simulates payment confirmation
+router.patch(
+  "/:id/simulate",
+  requireRole("buyer"),
+  simulatePayment
+);
 
 // Admin confirms payment
 router.patch("/:id/confirm", requireRole("admin"), confirmPayment);

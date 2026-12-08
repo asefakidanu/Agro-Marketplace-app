@@ -36,7 +36,25 @@ export const getOrderPayments = async (req, res, next) => {
   }
 };
 
-// Confirm payment (admin only)
+// Simulate buyer payment
+export const simulatePayment = async (req, res, next) => {
+  try {
+    const payment = await PaymentService.simulatePayment(
+      req.params.id,
+      req.user.id
+    );
+
+    res.json({
+      success: true,
+      message: "Payment completed successfully",
+      data: payment,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Admin confirms payment
 export const confirmPayment = async (req, res, next) => {
   try {
     const payment = await PaymentService.confirmPayment(

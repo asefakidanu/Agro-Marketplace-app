@@ -1,4 +1,6 @@
 
+import { randomUUID } from "node:crypto";
+
 import * as PaymentModel from "./payment.model.js";
 import * as OrderService from "../orders/order.service.js";
 
@@ -16,13 +18,20 @@ export const createPayment = async (buyerId, data) => {
     throw createError("Order ID and payment method are required", 400);
   }
 
-const result = await OrderService.getOrderDetails(orderId, buyerId);
+  const result = await OrderService.getOrderDetails(
+    orderId,
+    buyerId,
+    "buyer"
+  );
 
-const order = result.order;
+  const order = result.order;
 
-if (order.status !== "accepted") {
-  throw createError("Payment can only be created for accepted orders", 400);
-}
+  if (!["pending", "accepted"].includes(order.status)) {
+    throw createError(
+      "Payment is not allowed for this order",
+      400
+    );
+  }
 
   const allowedMethods = [
     "cash_on_delivery",
@@ -51,12 +60,58 @@ if (order.status !== "accepted") {
 
 // Get payments for buyer's order
 export const getOrderPayments = async (orderId, buyerId) => {
-  await OrderService.getOrderDetails(Number(orderId), buyerId);
+  await OrderService.getOrderDetails(
+    Number(orderId),
+    buyerId,
+    "buyer"
+  );
 
   return await PaymentModel.findPaymentsByOrderId(Number(orderId));
 };
 
-// Confirm payment
+// Simulate buyer payment
+export const simulatePayment = async (paymentId, buyerId) => {
+  const payment = await PaymentModel.findPaymentById(
+    Number(paymentId)
+  );
+
+  if (!payment) {
+    throw createError("Payment not found", 404);
+  }
+
+  const result = await OrderService.getOrderDetails(
+    payment.order_id,
+    buyerId,
+    "buyer"
+  );
+
+  const order = result.order;
+
+  if (!["pending", "accepted"].includes(order.status)) {
+    throw createError(
+      "Payment is not allowed for this order",
+      400
+    );
+  }
+
+  if (payment.payment_status !== "pending") {
+    throw createError("Payment is not pending", 400);
+  }
+
+  if (!["telebirr", "cbe_birr"].includes(payment.payment_method)) {
+    throw createError("Invalid simulated payment method", 400);
+  }
+
+  const reference = `SIM-${randomUUID()}`;
+
+  return await PaymentModel.updatePaymentStatus(
+    payment.id,
+    "paid",
+    reference
+  );
+};
+
+// Admin confirms payment
 export const confirmPayment = async (paymentId, status, reference) => {
   const payment = await PaymentModel.findPaymentById(Number(paymentId));
 
