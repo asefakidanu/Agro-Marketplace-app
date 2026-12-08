@@ -51,25 +51,25 @@ export default function MyOrders() {
     }
   };
 
-const handleCancel = async (id) => {
-  try {
-    console.log("Cancelling order:", id);
+  const handleCancel = async (id) => {
+    try {
+      console.log("Cancelling order:", id);
 
-    await cancelOrder(id);
+      await cancelOrder(id);
 
-    console.log("Order cancelled successfully");
+      console.log("Order cancelled successfully");
 
-    setSelectedOrder(null);
-    await loadOrders();
-  } catch (error) {
-    console.log("Cancel error:", error.response?.data || error.message);
+      setSelectedOrder(null);
+      await loadOrders();
+    } catch (error) {
+      console.log("Cancel error:", error.response?.data || error.message);
 
-    Alert.alert(
-      "Error",
-      error.response?.data?.message || "Failed to cancel order"
-    );
-  }
-};
+      Alert.alert(
+        "Error",
+        error.response?.data?.message || "Failed to cancel order"
+      );
+    }
+  };
 
   if (loading) {
     return (
@@ -79,16 +79,23 @@ const handleCancel = async (id) => {
     );
   }
 
+  // Order Details Screen
   if (selectedOrder) {
     const { order, items } = selectedOrder;
 
     return (
       <View style={styles.container}>
-        <Pressable onPress={() => setSelectedOrder(null)}>
-          <Text style={styles.back}>← Back to Orders</Text>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => setSelectedOrder(null)}
+        >
+          <Text style={styles.backButtonText}>
+             Back to Orders
+          </Text>
         </Pressable>
 
         <Text style={styles.heading}>Order #{order.id}</Text>
+
         <Text>Status: {order.status}</Text>
         <Text>Total: ETB {order.total_amount}</Text>
         <Text>Fulfillment: {order.fulfillment_method}</Text>
@@ -97,7 +104,10 @@ const handleCancel = async (id) => {
 
         {items.map((item) => (
           <View key={item.id} style={styles.item}>
-            <Text style={styles.productName}>{item.product_name}</Text>
+            <Text style={styles.productName}>
+              {item.product_name}
+            </Text>
+
             <Text>Quantity: {item.quantity}</Text>
             <Text>ETB {item.subtotal}</Text>
           </View>
@@ -115,6 +125,7 @@ const handleCancel = async (id) => {
     );
   }
 
+  // My Orders Screen
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>My Orders</Text>
@@ -124,7 +135,10 @@ const handleCancel = async (id) => {
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text style={styles.productName}>Order #{item.id}</Text>
+            <Text style={styles.productName}>
+              Order #{item.id}
+            </Text>
+
             <Text>Status: {item.status}</Text>
             <Text>Total: ETB {item.total_amount}</Text>
             <Text>Fulfillment: {item.fulfillment_method}</Text>
@@ -147,7 +161,9 @@ const handleCancel = async (id) => {
           </View>
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>You haven't placed any orders yet.</Text>
+          <Text style={styles.empty}>
+            You haven't placed any orders yet.
+          </Text>
         }
       />
     </View>
@@ -160,27 +176,32 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     padding: 16,
   },
+
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
   },
+
   heading: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 16,
   },
+
   card: {
     backgroundColor: "#f5f5f5",
     padding: 16,
     borderRadius: 10,
     marginBottom: 12,
   },
+
   productName: {
     fontSize: 17,
     fontWeight: "bold",
     marginBottom: 8,
   },
+
   detailsButton: {
     backgroundColor: "#287a3d",
     padding: 12,
@@ -188,6 +209,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 12,
   },
+
+  // New Back to Orders Button
+  backButton: {
+    backgroundColor: "#287a3d",
+    paddingVertical: 13,
+    paddingHorizontal: 18,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
+
+  backButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+
   cancelButton: {
     backgroundColor: "#c0392b",
     padding: 12,
@@ -195,27 +234,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 8,
   },
+
   buttonText: {
     color: "#fff",
     fontWeight: "bold",
   },
-  back: {
-    color: "#287a3d",
-    fontSize: 16,
-    marginBottom: 20,
-  },
+
   sectionTitle: {
     fontSize: 20,
     fontWeight: "bold",
     marginTop: 20,
     marginBottom: 10,
   },
+
   item: {
     backgroundColor: "#f5f5f5",
     padding: 12,
     borderRadius: 8,
     marginBottom: 10,
   },
+
   empty: {
     textAlign: "center",
     marginTop: 30,
