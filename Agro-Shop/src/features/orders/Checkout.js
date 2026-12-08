@@ -1,7 +1,4 @@
 
-
-
-
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -21,6 +18,7 @@ import {
   getMyAddresses,
   createAddress,
 } from "../addresses/addressService";
+import { payForOrder } from "../payments/paymentService";
 
 export default function Checkout() {
   const [cartItems, setCartItems] = useState([]);
@@ -28,6 +26,9 @@ export default function Checkout() {
   const [selectedAddress, setSelectedAddress] = useState(null);
 
   const [fulfillmentMethod, setFulfillmentMethod] = useState("pickup");
+
+  // Payment method
+  const [paymentMethod, setPaymentMethod] = useState("telebirr");
 
   const [region, setRegion] = useState("");
   const [city, setCity] = useState("");
@@ -111,42 +112,62 @@ export default function Checkout() {
     }
   };
 
+  // Place order and pay
+  const handlePlaceOrder = async () => {
+    if (cartItems.length === 0) {
+      Alert.alert("Error", "Your cart is empty");
+      return;
+    }
 
-const handlePlaceOrder = async () => {
-  if (cartItems.length === 0) {
-    Alert.alert("Error", "Your cart is empty");
-    return;
-  }
+    if (fulfillmentMethod === "delivery" && !selectedAddress) {
+      Alert.alert("Error", "Please select a delivery address");
+      return;
+    }
 
-  if (fulfillmentMethod === "delivery" && !selectedAddress) {
-    Alert.alert("Error", "Please select a delivery address");
-    return;
-  }
+    try {
+      setPlacingOrder(true);
 
-  try {
-    setPlacingOrder(true);
+      // 1. Create orders
+      const orders = await placeOrder({
+        fulfillment_method: fulfillmentMethod,
+        address_id:
+          fulfillmentMethod === "delivery"
+            ? selectedAddress
+            : null,
+      });
 
-    await placeOrder({
-      fulfillment_method: fulfillmentMethod,
-      address_id:
-        fulfillmentMethod === "delivery"
-          ? selectedAddress
-          : null,
-    });
+      if (!Array.isArray(orders) || orders.length === 0) {
+        throw new Error("No orders were created");
+      }
 
-    // Navigate directly after successful order placement
-    router.replace("/(tabs)/my-orders");
+      // 2. Create and complete payment for each farmer order
+      for (const order of orders) {
+        await payForOrder(order.id, paymentMethod);
+      }
 
-  } catch (error) {
-    Alert.alert(
-      "Order Failed",
-      error.response?.data?.message || "Failed to place order"
-    );
-  } finally {
-    setPlacingOrder(false);
-  }
-};
+      // 3. Redirect after successful payment
+      Alert.alert(
+        "Payment Successful",
+        `Your simulated ${paymentMethod === "telebirr" ? "Telebirr" : "CBE Birr"} payment was completed successfully.`,
+        [
+          {
+            text: "OK",
+            onPress: () => router.replace("/(tabs)/my-orders"),
+          },
+        ]
+      );
 
+    } catch (error) {
+      Alert.alert(
+        "Checkout Failed",
+        error.response?.data?.message ||
+          error.message ||
+          "Order or payment could not be completed"
+      );
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -161,6 +182,7 @@ const handlePlaceOrder = async () => {
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Checkout</Text>
 
+      {/* Order Summary */}
       <Text style={styles.sectionTitle}>Order Summary</Text>
 
       {cartItems.length === 0 ? (
@@ -195,6 +217,7 @@ const handlePlaceOrder = async () => {
         </Text>
       </View>
 
+      {/* Fulfillment Method */}
       <Text style={styles.sectionTitle}>Fulfillment Method</Text>
 
       <View style={styles.methodContainer}>
@@ -235,6 +258,7 @@ const handlePlaceOrder = async () => {
         </TouchableOpacity>
       </View>
 
+      {/* Delivery Address */}
       {fulfillmentMethod === "delivery" && (
         <>
           <Text style={styles.sectionTitle}>Delivery Address</Text>
@@ -272,7 +296,9 @@ const handlePlaceOrder = async () => {
               ) : null}
 
               {address.is_default ? (
-                <Text style={styles.defaultText}>Default Address</Text>
+                <Text style={styles.defaultText}>
+                  Default Address
+                </Text>
               ) : null}
 
               {selectedAddress === address.id && (
@@ -338,6 +364,52 @@ const handlePlaceOrder = async () => {
         </>
       )}
 
+      {/* Payment Method */}
+      <Text style={styles.sectionTitle}>Payment Method</Text>
+
+      <View style={styles.methodContainer}>
+        <TouchableOpacity
+          style={[
+            styles.methodButton,
+            paymentMethod === "telebirr" && styles.selectedMethod,
+          ]}
+          onPress={() => setPaymentMethod("telebirr")}
+        >
+          <Text
+            style={[
+              styles.methodText,
+              paymentMethod === "telebirr" &&
+                styles.selectedMethodText,
+            ]}
+          >
+            Telebirr
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.methodButton,
+            paymentMethod === "cbe_birr" && styles.selectedMethod,
+          ]}
+          onPress={() => setPaymentMethod("cbe_birr")}
+        >
+          <Text
+            style={[
+              styles.methodText,
+              paymentMethod === "cbe_birr" &&
+                styles.selectedMethodText,
+            ]}
+          >
+            CBE Birr
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <Text style={styles.paymentNote}>
+        Demo payment: no real money will be transferred.
+      </Text>
+
+      {/* Pay Now */}
       <TouchableOpacity
         style={[
           styles.placeOrderButton,
@@ -348,7 +420,9 @@ const handlePlaceOrder = async () => {
         disabled={placingOrder || cartItems.length === 0}
       >
         <Text style={styles.buttonText}>
-          {placingOrder ? "Placing Order..." : "Place Order"}
+          {placingOrder
+            ? "Processing Payment..."
+            : `Pay Now - ETB ${total.toFixed(2)}`}
         </Text>
       </TouchableOpacity>
     </ScrollView>
@@ -503,6 +577,11 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 8,
     alignItems: "center",
+  },
+  paymentNote: {
+    color: "#777",
+    fontSize: 13,
+    marginTop: 10,
   },
   placeOrderButton: {
     backgroundColor: "#2E7D32",
