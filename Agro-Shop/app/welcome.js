@@ -9,6 +9,7 @@ import {
   StatusBar,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -32,17 +33,38 @@ export default function WelcomeScreen() {
           </Text>
 
           <View style={styles.benefits}>
-            <Text style={[styles.benefitText, { color: "#A8E6A3" }]}>
-              🌱 Support Farmers
-            </Text>
+            <View style={styles.benefitItem}>
+              <Ionicons
+                name="leaf-outline"
+                size={27}
+                color="#A8E6A3"
+              />
+              <Text style={[styles.benefitText, { color: "#A8E6A3" }]}>
+                Support Farmers
+              </Text>
+            </View>
 
-            <Text style={[styles.benefitText, { color: "#FFE0A3" }]}>
-              🛒 Buy Fresh Products
-            </Text>
+            <View style={styles.benefitItem}>
+              <Ionicons
+                name="basket-outline"
+                size={27}
+                color="#FFE0A3"
+              />
+              <Text style={[styles.benefitText, { color: "#FFE0A3" }]}>
+                Buy Fresh Products
+              </Text>
+            </View>
 
-            <Text style={[styles.benefitText, { color: "#87CEEB" }]}>
-              🤝 Grow Together
-            </Text>
+            <View style={styles.benefitItem}>
+              <Ionicons
+                name="people-outline"
+                size={27}
+                color="#87CEEB"
+              />
+              <Text style={[styles.benefitText, { color: "#87CEEB" }]}>
+                Grow Together
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -76,10 +98,6 @@ const styles = StyleSheet.create({
 
   backgroundImage: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
     width: "100%",
     height: "100%",
   },
@@ -99,30 +117,44 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 42,
-    fontWeight: "bold",
+    fontSize: 44,
+    fontWeight: "900",
     color: "#FFFFFF",
     textAlign: "center",
+    letterSpacing: 1.5,
+    textShadowColor: "rgba(0, 0, 0, 0.5)",
+    textShadowOffset: { width: 2, height: 3 },
+    textShadowRadius: 5,
   },
 
   welcomeText: {
     fontSize: 23,
-    fontWeight: "600",
+    fontWeight: "700",
     color: "#FFD166",
     textAlign: "center",
     marginTop: 12,
+    letterSpacing: 0.5,
   },
 
   benefits: {
     marginTop: 35,
+    alignItems: "flex-start",
+    gap: 20,
+  },
+
+  benefitItem: {
+    flexDirection: "row",
     alignItems: "center",
-    gap: 18,
+    gap: 14,
   },
 
   benefitText: {
     fontSize: 19,
-    fontWeight: "600",
-    textAlign: "center",
+    fontWeight: "700",
+    letterSpacing: 0.4,
+    textShadowColor: "rgba(0, 0, 0, 0.5)",
+    textShadowOffset: { width: 1, height: 2 },
+    textShadowRadius: 3,
   },
 
   buttons: {
@@ -142,7 +174,8 @@ const styles = StyleSheet.create({
   loginButtonText: {
     color: "#A8E6A3",
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: "800",
+    letterSpacing: 1,
   },
 
   registerButton: {
@@ -157,6 +190,7 @@ const styles = StyleSheet.create({
   registerButtonText: {
     color: "#FFD166",
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: "800",
+    letterSpacing: 0.8,
   },
 });

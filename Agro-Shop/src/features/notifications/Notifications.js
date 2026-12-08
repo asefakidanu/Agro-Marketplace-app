@@ -1,7 +1,4 @@
 
-
-
-
 import React, { useCallback, useState } from "react";
 import {
   View,
@@ -12,6 +9,7 @@ import {
   StyleSheet,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, router } from "expo-router";
 
 import {
@@ -79,68 +77,72 @@ export default function Notifications() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2E7D32" />
-        <Text>Loading notifications...</Text>
-      </View>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#2E7D32" />
+          <Text>Loading notifications...</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>Notifications</Text>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.title}>Notifications</Text>
 
-      {notifications.length === 0 ? (
-        <View style={styles.center}>
-          <Text style={styles.emptyText}>No notifications yet.</Text>
-        </View>
-      ) : (
-        notifications.map((item) => (
-          <View
-            key={item.id}
-            style={[
-              styles.notification,
-              !item.is_read && styles.unread,
-            ]}
-          >
-            <Text style={styles.notificationTitle}>
-              {item.title}
-            </Text>
-
-            <Text style={styles.message}>
-              {item.message}
-            </Text>
-
-            <Text style={styles.date}>
-              {new Date(item.created_at).toLocaleString()}
-            </Text>
-
-            <View style={styles.actions}>
-              {!item.is_read && (
-                <TouchableOpacity
-                  onPress={() => handleMarkAsRead(item.id)}
-                >
-                  <Text style={styles.readButton}>Mark as read</Text>
-                </TouchableOpacity>
-              )}
-
-              <TouchableOpacity
-                onPress={() => handleDelete(item.id)}
-              >
-                <Text style={styles.deleteButton}>Delete</Text>
-              </TouchableOpacity>
-            </View>
+        {notifications.length === 0 ? (
+          <View style={styles.center}>
+            <Text style={styles.emptyText}>No notifications yet.</Text>
           </View>
-        ))
-      )}
+        ) : (
+          notifications.map((item) => (
+            <View
+              key={item.id}
+              style={[
+                styles.notification,
+                !item.is_read && styles.unread,
+              ]}
+            >
+              <Text style={styles.notificationTitle}>
+                {item.title}
+              </Text>
 
-      <TouchableOpacity
-        style={styles.backButton}
-        onPress={() => router.back()}
-      >
-        <Text style={styles.backButtonText}>Go Back</Text>
-      </TouchableOpacity>
-    </ScrollView>
+              <Text style={styles.message}>
+                {item.message}
+              </Text>
+
+              <Text style={styles.date}>
+                {new Date(item.created_at).toLocaleString()}
+              </Text>
+
+              <View style={styles.actions}>
+                {!item.is_read && (
+                  <TouchableOpacity
+                    onPress={() => handleMarkAsRead(item.id)}
+                  >
+                    <Text style={styles.readButton}>Mark as read</Text>
+                  </TouchableOpacity>
+                )}
+
+                <TouchableOpacity
+                  onPress={() => handleDelete(item.id)}
+                >
+                  <Text style={styles.deleteButton}>Delete</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))
+        )}
+
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
+        >
+          <Text style={styles.backButtonText}>Go Back</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -148,7 +150,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F5F5F5",
+  },
+  scrollContent: {
     padding: 16,
+    flexGrow: 1,
   },
   center: {
     flex: 1,

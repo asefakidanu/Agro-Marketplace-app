@@ -55,8 +55,35 @@ function AppLayout() {
       <StatusBar style="light" />
       {Platform.OS === "android" && <NavigationBar style="light" />}
 
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
+      <Stack
+        screenOptions={{
+          headerShown: true,
+
+          // White header background
+          headerStyle: {
+            backgroundColor: "#FFFFFF",
+          },
+
+          // Back arrow color
+          headerTintColor: "#2E7D32",
+
+          // Hide title and URL
+          headerTitle: "",
+          headerBackTitle: "",
+
+          // Remove header shadow
+          headerShadowVisible: false,
+        }}
+      >
+        {/* Main tabs: no Stack header */}
+        <Stack.Screen
+          name="(tabs)"
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Account screen */}
         <Stack.Screen name="account" />
       </Stack>
 

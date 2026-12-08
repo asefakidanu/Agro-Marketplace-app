@@ -7,6 +7,9 @@ import {
   Pressable,
   StyleSheet,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../context/AuthContext";
@@ -48,96 +51,110 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Create Account</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Full Name"
-        value={full_name}
-        onChangeText={setFullName}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Phone"
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
-
-      <Text style={styles.label}>Account Type</Text>
-
-      <View style={styles.roleContainer}>
-        <Pressable
-          style={[
-            styles.roleButton,
-            role === "buyer" && styles.selectedRole,
-          ]}
-          onPress={() => setRole("buyer")}
-        >
-          <Text style={styles.roleText}>Buyer</Text>
-        </Pressable>
-
-        <Pressable
-          style={[
-            styles.roleButton,
-            role === "farmer" && styles.selectedRole,
-          ]}
-          onPress={() => setRole("farmer")}
-        >
-          <Text style={styles.roleText}>Farmer</Text>
-        </Pressable>
-      </View>
-
-      {message ? (
-        <Text style={styles.message}>{message}</Text>
-      ) : null}
-
-      <Pressable
-        style={styles.registerButton}
-        onPress={handleRegister}
-        disabled={loading}
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Register</Text>
-        )}
-      </Pressable>
+        <Text style={styles.title}>Create Account</Text>
 
-      <Pressable onPress={() => router.replace("/(auth)/login")}>
-        <Text style={styles.loginText}>
-          Already have an account? Login
-        </Text>
-      </Pressable>
-    </View>
+        <TextInput
+          style={styles.input}
+          placeholder="Full Name"
+          value={full_name}
+          onChangeText={setFullName}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Phone"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
+
+        <Text style={styles.label}>Account Type</Text>
+
+        <View style={styles.roleContainer}>
+          <Pressable
+            style={[
+              styles.roleButton,
+              role === "buyer" && styles.selectedRole,
+            ]}
+            onPress={() => setRole("buyer")}
+          >
+            <Text style={styles.roleText}>Buyer</Text>
+          </Pressable>
+
+          <Pressable
+            style={[
+              styles.roleButton,
+              role === "farmer" && styles.selectedRole,
+            ]}
+            onPress={() => setRole("farmer")}
+          >
+            <Text style={styles.roleText}>Farmer</Text>
+          </Pressable>
+        </View>
+
+        {message ? (
+          <Text style={styles.message}>{message}</Text>
+        ) : null}
+
+        <Pressable
+          style={styles.registerButton}
+          onPress={handleRegister}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Register</Text>
+          )}
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.replace("/(auth)/login")}
+        >
+          <Text style={styles.loginText}>
+            Already have an account? Login
+          </Text>
+        </Pressable>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#fff",
+  },
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
     padding: 20,
-    backgroundColor: "#fff",
   },
   title: {
     fontSize: 28,

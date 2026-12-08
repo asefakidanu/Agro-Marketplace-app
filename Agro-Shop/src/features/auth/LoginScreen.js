@@ -7,6 +7,9 @@ import {
   Pressable,
   StyleSheet,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../context/AuthContext";
@@ -39,68 +42,81 @@ export default function LoginScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome Back</Text>
-      <Text style={styles.subtitle}>
-        Login to your Agro-Shop account
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
-
-      {message ? (
-        <Text style={styles.message}>{message}</Text>
-      ) : null}
-
-      <Pressable
-        style={styles.loginButton}
-        onPress={handleLogin}
-        disabled={loading}
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Login</Text>
-        )}
-      </Pressable>
+        <Text style={styles.title}>Welcome Back</Text>
 
-      <View style={styles.registerContainer}>
-        <Text style={styles.registerLabel}>
-          Don't have an account?
+        <Text style={styles.subtitle}>
+          Login to your Agro-Shop account
         </Text>
 
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
+
+        {message ? (
+          <Text style={styles.message}>{message}</Text>
+        ) : null}
+
         <Pressable
-          onPress={() => router.push("/(auth)/register")}
+          style={styles.loginButton}
+          onPress={handleLogin}
+          disabled={loading}
         >
-          <Text style={styles.registerText}>
-            Create an account
-          </Text>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Login</Text>
+          )}
         </Pressable>
-      </View>
-    </View>
+
+        <View style={styles.registerContainer}>
+          <Text style={styles.registerLabel}>
+            Don't have an account?
+          </Text>
+
+          <Pressable
+            onPress={() => router.push("/(auth)/register")}
+          >
+            <Text style={styles.registerText}>
+              Create an account
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#fff",
+  },
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
     padding: 25,
-    backgroundColor: "#fff",
   },
   title: {
     fontSize: 28,
