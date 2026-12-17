@@ -1,6 +1,4 @@
 
-
-
 import React, { useCallback, useState } from "react";
 import {
   View,
@@ -11,6 +9,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Alert,
+  Platform,
 } from "react-native";
 import { useFocusEffect, router } from "expo-router";
 
@@ -25,12 +24,16 @@ export default function Cart() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
 
+  // Load cart items
   const loadCart = async () => {
     try {
       setLoading(true);
+
       const items = await getCart();
       setCartItems(items);
     } catch (error) {
+      console.log("CART ERROR:", error.response?.data || error);
+
       Alert.alert(
         "Error",
         error.response?.data?.message || "Failed to load cart"
@@ -40,12 +43,14 @@ export default function Cart() {
     }
   };
 
+  // Reload cart whenever this screen becomes active
   useFocusEffect(
     useCallback(() => {
       loadCart();
     }, [])
   );
 
+  // Update product quantity
   const handleQuantityChange = async (item, quantity) => {
     if (quantity < 1) return;
 
@@ -65,32 +70,48 @@ export default function Cart() {
     }
   };
 
-  const handleRemove = (id) => {
-    Alert.alert("Remove Product", "Are you sure you want to remove this product?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Remove",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await removeCartItem(id);
-            await loadCart();
-          } catch (error) {
-            Alert.alert(
-              "Error",
-              error.response?.data?.message || "Failed to remove product"
-            );
-          }
-        },
-      },
-    ]);
+  // Remove product from cart
+  const handleRemove = async (id) => {
+    const confirmRemove = async () => {
+      try {
+        await removeCartItem(id);
+        await loadCart();
+      } catch (error) {
+        Alert.alert(
+          "Error",
+          error.response?.data?.message || "Failed to remove product"
+        );
+      }
+    };
+
+    if (Platform.OS === "web") {
+      if (window.confirm("Are you sure you want to remove this product?")) {
+        await confirmRemove();
+      }
+    } else {
+      Alert.alert(
+        "Remove Product",
+        "Are you sure you want to remove this product?",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Remove",
+            style: "destructive",
+            onPress: confirmRemove,
+          },
+        ]
+      );
+    }
   };
 
+  // Calculate total cart price
   const total = cartItems.reduce(
-    (sum, item) => sum + Number(item.price) * Number(item.quantity),
+    (sum, item) =>
+      sum + Number(item.price) * Number(item.quantity),
     0
   );
 
+  // Render one cart item
   const renderItem = ({ item }) => (
     <View style={styles.card}>
       {item.image_url ? (
@@ -117,9 +138,15 @@ export default function Cart() {
           <View style={styles.quantityBox}>
             <TouchableOpacity
               style={styles.quantityButton}
-              disabled={updatingId === item.id || Number(item.quantity) <= 1}
+              disabled={
+                updatingId === item.id ||
+                Number(item.quantity) <= 1
+              }
               onPress={() =>
-                handleQuantityChange(item, Number(item.quantity) - 1)
+                handleQuantityChange(
+                  item,
+                  Number(item.quantity) - 1
+                )
               }
             >
               <Text style={styles.quantityText}>-</Text>
@@ -131,14 +158,20 @@ export default function Cart() {
               style={styles.quantityButton}
               disabled={updatingId === item.id}
               onPress={() =>
-                handleQuantityChange(item, Number(item.quantity) + 1)
+                handleQuantityChange(
+                  item,
+                  Number(item.quantity) + 1
+                )
               }
             >
               <Text style={styles.quantityText}>+</Text>
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity onPress={() => handleRemove(item.id)}>
+          <TouchableOpacity
+            onPress={() => handleRemove(item.id)}
+            disabled={updatingId === item.id}
+          >
             <Text style={styles.remove}>Remove</Text>
           </TouchableOpacity>
         </View>
@@ -162,6 +195,7 @@ export default function Cart() {
       {cartItems.length === 0 ? (
         <View style={styles.center}>
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
+
           <Text style={styles.emptyText}>
             Browse products and add them to your cart.
           </Text>
@@ -170,7 +204,9 @@ export default function Cart() {
             style={styles.shopButton}
             onPress={() => router.push("/")}
           >
-            <Text style={styles.shopButtonText}>Continue Shopping</Text>
+            <Text style={styles.shopButtonText}>
+              Continue Shopping
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -185,6 +221,7 @@ export default function Cart() {
           <View style={styles.footer}>
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>Total</Text>
+
               <Text style={styles.totalPrice}>
                 ETB {total.toFixed(2)}
               </Text>
@@ -194,7 +231,9 @@ export default function Cart() {
               style={styles.checkoutButton}
               onPress={() => router.push("/checkout")}
             >
-              <Text style={styles.checkoutText}>Proceed to Checkout</Text>
+              <Text style={styles.checkoutText}>
+                Proceed to Checkout
+              </Text>
             </TouchableOpacity>
           </View>
         </>
