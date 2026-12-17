@@ -36,7 +36,10 @@ export const placeOrder = async (buyerId, data) => {
 
   for (const item of cart.items) {
     if (item.status !== "available") {
-      throw createError(`${item.name} is unavailable`, 400);
+      throw createError(
+        `${item.product_name} is unavailable`,
+        400
+      );
     }
 
     const farmerId = item.farmer_id;
@@ -63,7 +66,7 @@ export const placeOrder = async (buyerId, data) => {
 
     farmerOrders[farmerId].items.push({
       product_id: item.product_id,
-      name: item.name,
+      name: item.product_name,
       price,
       quantity,
       subtotal,
@@ -74,7 +77,7 @@ export const placeOrder = async (buyerId, data) => {
   const reducedItems = [];
 
   try {
-    // Reduce stock
+    // Reduce product stock
     for (const order of orders) {
       for (const item of order.items) {
         await ProductService.reduceStock(
@@ -106,7 +109,10 @@ export const placeOrder = async (buyerId, data) => {
           related_order_id: order.id,
         });
       } catch (error) {
-        console.error("Failed to create farmer notification:", error);
+        console.error(
+          "Failed to create farmer notification:",
+          error
+        );
       }
     }
 
@@ -208,7 +214,10 @@ export const changeOrderStatus = async (id, farmerId, status) => {
       related_order_id: id,
     });
   } catch (error) {
-    console.error("Failed to create buyer notification:", error);
+    console.error(
+      "Failed to create buyer notification:",
+      error
+    );
   }
 
   return updatedOrder;
@@ -256,7 +265,10 @@ export const cancelOrder = async (id, buyerId) => {
       related_order_id: id,
     });
   } catch (error) {
-    console.error("Failed to create farmer notification:", error);
+    console.error(
+      "Failed to create farmer notification:",
+      error
+    );
   }
 
   return updatedOrder;

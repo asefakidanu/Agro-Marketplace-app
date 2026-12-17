@@ -31,7 +31,7 @@ export const findCartItems = async (cartId) => {
       ci.product_id,
       p.farmer_id,
       p.quantity AS available_stock,
-      p.name,
+      p.name AS product_name,
       ci.quantity,
       p.price,
       p.unit,
