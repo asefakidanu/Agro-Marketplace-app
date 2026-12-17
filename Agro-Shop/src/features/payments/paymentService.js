@@ -23,7 +23,9 @@ export const payForOrder = async (orderId, paymentMethod) => {
     payment_method: paymentMethod,
   });
 
-  return await simulatePayment(payment.id);
+  const result = await simulatePayment(payment.id);
+
+  return result;
 };
 
 // Get payments for an order

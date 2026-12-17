@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Alert,
+  Platform,
 } from "react-native";
 import { router } from "expo-router";
 
@@ -26,8 +27,6 @@ export default function Checkout() {
   const [selectedAddress, setSelectedAddress] = useState(null);
 
   const [fulfillmentMethod, setFulfillmentMethod] = useState("pickup");
-
-  // Payment method
   const [paymentMethod, setPaymentMethod] = useState("telebirr");
 
   const [region, setRegion] = useState("");
@@ -44,6 +43,7 @@ export default function Checkout() {
     loadCheckout();
   }, []);
 
+  // Load cart and saved addresses
   const loadCheckout = async () => {
     try {
       const [items, savedAddresses] = await Promise.all([
@@ -71,12 +71,14 @@ export default function Checkout() {
     }
   };
 
+  // Calculate total amount
   const total = cartItems.reduce(
     (sum, item) =>
       sum + Number(item.price) * Number(item.quantity),
     0
   );
 
+  // Add new delivery address
   const handleAddAddress = async () => {
     if (!region.trim() || !city.trim()) {
       Alert.alert("Error", "Region and city are required");
@@ -112,7 +114,7 @@ export default function Checkout() {
     }
   };
 
-  // Place order and pay
+  // Place order and complete payment
   const handlePlaceOrder = async () => {
     if (cartItems.length === 0) {
       Alert.alert("Error", "Your cart is empty");
@@ -140,23 +142,28 @@ export default function Checkout() {
         throw new Error("No orders were created");
       }
 
-      // 2. Create and complete payment for each farmer order
+      // 2. Complete payment for each farmer order
       for (const order of orders) {
         await payForOrder(order.id, paymentMethod);
       }
 
       // 3. Redirect after successful payment
-      Alert.alert(
-        "Payment Successful",
-        `Your simulated ${paymentMethod === "telebirr" ? "Telebirr" : "CBE Birr"} payment was completed successfully.`,
-        [
-          {
-            text: "OK",
-            onPress: () => router.replace("/(tabs)/my-orders"),
-          },
-        ]
-      );
-
+      if (Platform.OS === "web") {
+        router.replace("/(tabs)/my-orders");
+      } else {
+        Alert.alert(
+          "Payment Successful",
+          `Your simulated ${
+            paymentMethod === "telebirr" ? "Telebirr" : "CBE Birr"
+          } payment was completed successfully.`,
+          [
+            {
+              text: "OK",
+              onPress: () => router.replace("/(tabs)/my-orders"),
+            },
+          ]
+        );
+      }
     } catch (error) {
       Alert.alert(
         "Checkout Failed",
