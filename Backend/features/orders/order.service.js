@@ -142,16 +142,15 @@ export const getOrderDetails = async (id, userId, role) => {
     throw createError("Order not found", 404);
   }
 
-if (
-  role !== "admin" &&
-  (
-    (role === "buyer" && Number(order.buyer_id) !== Number(userId)) ||
-    (role === "farmer" && Number(order.farmer_id) !== Number(userId))
-  )
-  )
- {
-  throw createError("You cannot access this order", 403);
-}
+  if (
+    role !== "admin" &&
+    (
+      (role === "buyer" && Number(order.buyer_id) !== Number(userId)) ||
+      (role === "farmer" && Number(order.farmer_id) !== Number(userId))
+    )
+  ) {
+    throw createError("You cannot access this order", 403);
+  }
 
   const items = await OrderModel.findOrderItems(id);
 
@@ -263,9 +262,7 @@ export const cancelOrder = async (id, buyerId) => {
   return updatedOrder;
 };
 
-
- // Get all orders for admin
+// Get all orders for admin
 export const getAllOrders = async () => {
   return await OrderModel.findAllOrders();
 };
-

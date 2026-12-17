@@ -102,8 +102,7 @@ export const cancelOrder = async (req, res, next) => {
   }
 };
 
-
- // Get all orders for admin
+// Get all orders for admin
 export const getAllOrders = async (req, res, next) => {
   try {
     const orders = await OrderService.getAllOrders();
@@ -116,4 +115,3 @@ export const getAllOrders = async (req, res, next) => {
     next(error);
   }
 };
-
