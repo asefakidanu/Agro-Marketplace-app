@@ -1,6 +1,7 @@
 
-import { Platform, View } from "react-native";
-import { Stack } from "expo-router";
+import { Platform, View, Pressable } from "react-native";
+import { Stack, router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { NavigationBar } from "expo-navigation-bar";
 import {
@@ -53,13 +54,16 @@ function AppLayout() {
   return (
     <>
       <StatusBar style="light" />
-      {Platform.OS === "android" && <NavigationBar style="light" />}
+
+      {Platform.OS === "android" && (
+        <NavigationBar style="light" />
+      )}
 
       <Stack
         screenOptions={{
           headerShown: true,
 
-          // White header background
+          // White header background for other screens
           headerStyle: {
             backgroundColor: "#FFFFFF",
           },
@@ -67,7 +71,7 @@ function AppLayout() {
           // Back arrow color
           headerTintColor: "#2E7D32",
 
-          // Hide title and URL
+          // Hide title
           headerTitle: "",
           headerBackTitle: "",
 
@@ -75,7 +79,45 @@ function AppLayout() {
           headerShadowVisible: false,
         }}
       >
-        {/* Main tabs: no Stack header */}
+        {/* Start page: hide header and back arrow */}
+        <Stack.Screen
+          name="start"
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        {/* Welcome screen: transparent header with back arrow */}
+        <Stack.Screen
+          name="welcome"
+          options={{
+            headerShown: true,
+            title: "",
+            headerBackTitle: "",
+            headerTransparent: true,
+
+            headerStyle: {
+              backgroundColor: "transparent",
+            },
+
+            headerShadowVisible: false,
+
+            headerLeft: () => (
+              <Pressable
+                onPress={() => router.replace("/start")}
+                style={{ paddingHorizontal: 10 }}
+              >
+                <Ionicons
+                  name="arrow-back"
+                  size={25}
+                  color="#2E7D32"
+                />
+              </Pressable>
+            ),
+          }}
+        />
+
+        {/* Main tabs: hide Stack header */}
         <Stack.Screen
           name="(tabs)"
           options={{

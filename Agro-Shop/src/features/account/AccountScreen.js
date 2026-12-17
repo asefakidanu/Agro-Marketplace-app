@@ -19,10 +19,10 @@ export default function AccountScreen() {
   const isBuyer = user?.role === "buyer";
   const isFarmer = user?.role === "farmer";
 
-  const handleLogout = async () => {
-    await logout();
-    router.replace("/welcome");
-  };
+const handleLogout = async () => {
+  await logout();
+  router.replace("/welcome");
+};
 
   const menuItems = [
     ...(isBuyer
